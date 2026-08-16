@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Happy Birthday ภวิกา 🎂</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background-color: #ffffff;
+      font-family: 'Prompt', sans-serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+      padding: 40px 20px 30px 20px;
+      overflow: hidden;
+    }
+
+    /* ข้อความด้านบน */
+    .message-text {
+      color: #666666;
+      font-size: 1.35rem;
+      font-weight: 400;
+      text-align: center;
+      margin-top: 20px;
+      min-height: 45px;
+      letter-spacing: 0.5px;
+      transition: color 0.3s ease;
+    }
+
+    /* พื้นที่เค้ก */
+    .cake-container {
+      position: relative;
+      width: 320px;
+      height: 320px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    /* สตอเบอร์รี่บนเค้ก */
+    .strawberry-placed {
+      position: absolute;
+      width: 58px;
+      height: 68px;
+      opacity: 0;
+      transform: scale(0.3);
+      transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+
+    .strawberry-placed.active {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    /* ตำแหน่งสตอเบอร์รี่บนหน้าเค้ก (ปรับให้กดต่ำลงมาปักบนหน้าเค้กเป๊ะๆ) */
+    .pos-1 { top: 88px; left: 48px; z-index: 3; }   /* ลูกซ้ายหลัง */
+    .pos-2 { top: 72px; left: 131px; z-index: 3; }  /* ลูกกลางหลัง */
+    .pos-3 { top: 88px; left: 214px; z-index: 3; }  /* ลูกขวาหลัง */
+    .pos-4 { top: 106px; left: 88px; z-index: 5; }   /* ลูกซ้ายหน้า */
+    .pos-5 { top: 106px; left: 174px; z-index: 5; }  /* ลูกขวาหน้า */
+
+    /* เทียนปักตรงกลางเค้ก */
+    .candle-placed {
+      position: absolute;
+      top: 15px;
+      left: 145px;
+      width: 30px;
+      height: 180px;
+      opacity: 0;
+      transform: scale(0);
+      transition: all 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      z-index: 4;
+    }
+
+    .candle-placed.active {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    /* เปลวไฟ */
+    .flame {
+      position: absolute;
+      top: 0px;
+      left: 8px;
+      width: 14px;
+      height: 22px;
+      background: radial-gradient(ellipse at bottom, #ffeb3b 0%, #ff9800 60%, #ff5722 100%);
+      border-radius: 50% 50% 35% 35%;
+      opacity: 0;
+      transform: scale(0);
+      transition: all 0.3s ease;
+      box-shadow: 0 0 12px #ff9800, 0 0 20px #ff5722;
+    }
+
+    .flame.lit {
+      opacity: 1;
+      transform: scale(1);
+      animation: flicker 0.8s infinite alternate ease-in-out;
+    }
+
+    @keyframes flicker {
+      0% { transform: scale(1) rotate(-2deg); }
+      100% { transform: scale(1.15) rotate(2deg); }
+    }
+
+    /* ส่วนล่าง (กองสตอเบอร์รี่ + เทียน) */
+    .bottom-area {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin-bottom: 20px;
+      cursor: pointer;
+    }
+
+    .tray-stack {
+      position: relative;
+      width: 240px;
+      height: 110px;
+    }
+
+    .tray-item {
+      position: absolute;
+      transition: all 0.3s ease;
+    }
+
+    .tray-strawberry {
+      width: 58px;
+      height: 68px;
+    }
+
+    /* การจัดกองไอเทมล่าง */
+    .ts-candle { top: 0px; left: 105px; width: 30px; height: 120px; z-index: 1; transform: rotate(18deg); }
+    .ts-1 { bottom: 0px; left: 20px; z-index: 3; }
+    .ts-2 { bottom: 6px; left: 60px; z-index: 4; }
+    .ts-3 { bottom: 0px; left: 90px; z-index: 5; }
+    .ts-4 { bottom: 8px; left: 125px; z-index: 4; }
+    .ts-5 { bottom: 0px; left: 158px; z-index: 3; }
+
+    .action-label {
+      color: #888888;
+      font-size: 1.1rem;
+      margin-top: 10px;
+      font-weight: 400;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ข้อความหลักด้านบน -->
+  <div class="message-text" id="msgBanner">ช่วยตกแต่งหน่อย</div>
+
+  <!-- ตัวเค้กที่เพิ่มความสูงขึ้น -->
+  <div class="cake-container">
+    <svg width="280" height="240" viewBox="0 0 280 240" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <!-- จานรองเค้ก -->
+      <ellipse cx="140" cy="210" rx="135" ry="22" fill="#f2ebe0"/>
+      <ellipse cx="140" cy="206" rx="128" ry="18" fill="#ffffff"/>
+      
+      <!-- ตัวเค้กครีมทรงสูงขึ้น (เพิ่มระยะจาก Y 120 ถึง Y 190) -->
+      <path d="M 32 120 L 32 190 C 32 212, 248 212, 248 190 L 248 120 Z" fill="#fbf7ee"/>
+      <path d="M 32 120 L 32 190 C 32 212, 248 212, 248 190 L 248 120 Z" fill="black" fill-opacity="0.02"/>
+      
+      <!-- หน้าเค้กด้านบน -->
+      <ellipse cx="140" cy="120" rx="108" ry="28" fill="#fffdfa"/>
+      <ellipse cx="140" cy="120" rx="108" ry="28" stroke="#f2ebe0" stroke-width="1.5"/>
+      
+      <!-- ขอบครีมทรงกลมล่างเค้ก -->
+      <g fill="#fffdfa" stroke="#f2ebe0" stroke-width="1.2">
+        <circle cx="42" cy="192" r="9"/>
+        <circle cx="59" cy="197" r="9"/>
+        <circle cx="78" cy="200" r="9"/>
+        <circle cx="98" cy="202" r="9"/>
+        <circle cx="119" cy="203" r="9"/>
+        <circle cx="140" cy="203" r="9"/>
+        <circle cx="161" cy="203" r="9"/>
+        <circle cx="182" cy="202" r="9"/>
+        <circle cx="202" cy="200" r="9"/>
+        <circle cx="221" cy="197" r="9"/>
+        <circle cx="238" cy="192" r="9"/>
+      </g>
+    </svg>
+
+    <!-- สตอเบอร์รี่ 5 ลูก -->
+    <div class="strawberry-placed pos-1" id="psb-1">
+      <svg viewBox="0 0 50 60"><path d="M25 58C40 58 48 42 48 26C48 10 36 4 25 4C14 4 2 10 2 26C2 42 10 58 25 58Z" fill="#d91424"/><ellipse cx="15" cy="20" rx="1.2" ry="2.2" fill="#ffeb3b"/><ellipse cx="30" cy="22" rx="1.2" ry="2.2" fill="#ffeb3b"/><ellipse cx="22" cy="34" rx="1.2" ry="2.2" fill="#ffeb3b"/><ellipse cx="35" cy="38" rx="1.2" ry="2.2" fill="#ffeb3b"/><ellipse cx="12" cy="40" rx="1.2" ry="2.2" fill="#ffeb3b"/><ellipse cx="24" cy="48" rx="1.2" ry="2.2" fill="#ffeb3b"/></svg>
+    </div>
+    <div class="strawberry-placed pos-2" id="psb-2">
+      <svg viewBox="0 0 50 60"><path d="M25 58C40 58 48 42 48 26C48 10 36 4 25 4C14 4 2 10 2 26C2 42 10 58 25 58Z" fill="#d91424"/><ellipse cx="15" cy="20" rx="1.2" ry="2.2" fill="#ffeb3b"/><ellipse cx="30" cy="22" rx="1.2" ry="2.2" fill="#ffeb3b"/><ellipse cx="22" cy="34" rx="1.2" ry="2.2" fill="#ffeb3b"/><ellipse cx="35" cy="38" rx="1.2" ry="2.2" fill="#ffeb3b"/><ellipse cx="12" cy="40" rx="1.2" ry="2.2" fill="#ffeb3b"/><ellipse cx="24" cy="48" rx="1.2" ry="2.2" fill="#ffeb3b"/></svg>
+    </div>
+    <div class="strawberry-placed pos-3" id="psb-3">
+      <svg viewBox="0 0 50 60"><path d="M25 58C40 58 48 42 48 26C48 10 36 4 25 4C14 4 2 10 2 26C2 42 10 58 25 58Z" fill="#d91424"/><ellipse cx="15" cy="20" rx="1.2" ry="2.2" fill="#ffeb3b"/><ellipse cx="30" cy="22" rx="1.2" ry="2.2" fill="#ffeb3b"/><ellipse cx="22" cy="34" rx="1.2" ry="2.2" fill="#ffeb3b"/><ellipse cx="35" cy="38" rx="1.2" ry="2.2" fill="#ffeb3b"/><ellipse cx="12" cy="40" rx="1.2" ry="2.2" fill="#ffeb3b"/><ellipse cx="24" cy="48" rx="1.2" ry="2.2" fill="#ffeb3b"/></svg>
+    </div>
+    <div class="strawberry-placed pos-4" id="psb-4">
+      <svg viewBox="0 0 50 60"><path d="M25 58C40 58 48 42 48 26C48 10 36 4 25 4C14 4 2 10 2 26C2 42 10 58 25 58Z" fill="#d91424"/><ellipse cx="15" cy="20" rx="1.2" ry="2.2" fill="#ffeb3b"/><ellipse cx="30" cy="22" rx="1.2" ry="2.2" fill="#ffeb3b"/><ellipse cx="22" cy="34" rx="1.2" ry="2.2" fill="#ffeb3b"/><ellipse cx="35" cy="38" rx="1.2" ry="2.2" fill="#ffeb3b"/><ellipse cx="12" cy="40" rx="1.2" ry="2.2" fill="#ffeb3b"/><ellipse cx="24" cy="48" rx="1.2" ry="2.2" fill="#ffeb3b"/></svg>
+    </div>
+    <div class="strawberry-placed pos-5" id="psb-5">
+      <svg viewBox="0 0 50 60"><path d="M25 58C40 58 48 42 48 26C48 10 36 4 25 4C14 4 2 10 2 26C2 42 10 58 25 58Z" fill="#d91424"/><ellipse cx="15" cy="20" rx="1.2" ry="2.2" fill="#ffeb3b"/><ellipse cx="30" cy="22" rx="1.2" ry="2.2" fill="#ffeb3b"/><ellipse cx="22" cy="34" rx="1.2" ry="2.2" fill="#ffeb3b"/><ellipse cx="35" cy="38" rx="1.2" ry="2.2" fill="#ffeb3b"/><ellipse cx="12" cy="40" rx="1.2" ry="2.2" fill="#ffeb3b"/><ellipse cx="24" cy="48" rx="1.2" ry="2.2" fill="#ffeb3b"/></svg>
+    </div>
+
+    <!-- เทียนปักตรงกลาง -->
+    <div class="candle-placed" id="placedCandle">
+      <div class="flame" id="flame"></div>
+      <svg viewBox="0 0 30 180">
+        <path d="M 15 20 Q 25 60 15 100 T 15 160" stroke="#d5d5d5" stroke-width="4.5" fill="none" stroke-linecap="round"/>
+      </svg>
+    </div>
+  </div>
+
+  <!-- กองสตอเบอร์รี่ด้านล่าง -->
+  <div class="bottom-area" onclick="handleClick()">
+    <div class="tray-stack">
+      <div class="tray-item ts-candle" id="trayCandle">
+        <svg viewBox="0 0 30 180">
+          <path d="M 15 20 Q 25 60 15 100 T 15 160" stroke="#d5d5d5" stroke-width="4.5" fill="none" stroke-linecap="round"/>
+        </svg>
+      </div>
+
+      <div class="tray-item tray-strawberry ts-1" id="tsb-1">
+        <svg viewBox="0 0 50 60"><path d="M25 58C40 58 48 42 48 26C48 10 36 4 25 4C14 4 2 10 2 26C2 42 10 58 25 58Z" fill="#d91424"/><ellipse cx="15" cy="20" rx="1.2" ry="2.2" fill="#ffeb3b"/><ellipse cx="30" cy="22" rx="1.2" ry="2.2" fill="#ffeb3b"/><ellipse cx="22" cy="34" rx="1.2" ry="2.2" fill="#ffeb3b"/><ellipse cx="35" cy="38" rx="1.2" ry="2.2" fill="#ffeb3b"/><ellipse cx="12" cy="40" rx="1.2" ry="2.2" fill="#ffeb3b"/><ellipse cx="24" cy="48" rx="1.2" ry="2.2" fill="#ffeb3b"/></svg>
+      </div>
+      <div class="tray-item tray-strawberry ts-2" id="tsb-2">
+        <svg viewBox="0 0 50 60"><path d="M25 58C40 58 48 42 48 26C48 10 36 4 25 4C14 4 2 10 2 26C2 42 10 58 25 58Z" fill="#d91424"/><ellipse cx="15" cy="20" rx="1.2" ry="2.2" fill="#ffeb3b"/><ellipse cx="30" cy="22" rx="1.2" ry="2.2" fill="#ffeb3b"/><ellipse cx="22" cy="34" rx="1.2" ry="2.2" fill="#ffeb3b"/><ellipse cx="35" cy="38" rx="1.2" ry="2.2" fill="#ffeb3b"/><ellipse cx="12" cy="40" rx="1.2" ry="2.2" fill="#ffeb3b"/><ellipse cx="24" cy="48" rx="1.2" ry="2.2" fill="#ffeb3b"/></svg>
+      </div>
+      <div class="tray-item tray-strawberry ts-3" id="tsb-3">
+        <svg viewBox="0 0 50 60"><path d="M25 58C40 58 48 42 48 26C48 10 36 4 25 4C14 4 2 10 2 26C2 42 10 58 25 58Z" fill="#d91424"/><ellipse cx="15" cy="20" rx="1.2" ry="2.2" fill="#ffeb3b"/><ellipse cx="30" cy="22" rx="1.2" ry="2.2" fill="#ffeb3b"/><ellipse cx="22" cy="34" rx="1.2" ry="2.2" fill="#ffeb3b"/><ellipse cx="35" cy="38" rx="1.2" ry="2.2" fill="#ffeb3b"/><ellipse cx="12" cy="40" rx="1.2" ry="2.2" fill="#ffeb3b"/><ellipse cx="24" cy="48" rx="1.2" ry="2.2" fill="#ffeb3b"/></svg>
+      </div>
+      <div class="tray-item tray-strawberry ts-4" id="tsb-4">
+        <svg viewBox="0 0 50 60"><path d="M25 58C40 58 48 42 48 26C48 10 36 4 25 4C14 4 2 10 2 26C2 42 10 58 25 58Z" fill="#d91424"/><ellipse cx="15" cy="20" rx="1.2" ry="2.2" fill="#ffeb3b"/><ellipse cx="30" cy="22" rx="1.2" ry="2.2" fill="#ffeb3b"/><ellipse cx="22" cy="34" rx="1.2" ry="2.2" fill="#ffeb3b"/><ellipse cx="35" cy="38" rx="1.2" ry="2.2" fill="#ffeb3b"/><ellipse cx="12" cy="40" rx="1.2" ry="2.2" fill="#ffeb3b"/><ellipse cx="24" cy="48" rx="1.2" ry="2.2" fill="#ffeb3b"/></svg>
+      </div>
+      <div class="tray-item tray-strawberry ts-5" id="tsb-5">
+        <svg viewBox="0 0 50 60"><path d="M25 58C40 58 48 42 48 26C48 10 36 4 25 4C14 4 2 10 2 26C2 42 10 58 25 58Z" fill="#d91424"/><ellipse cx="15" cy="20" rx="1.2" ry="2.2" fill="#ffeb3b"/><ellipse cx="30" cy="22" rx="1.2" ry="2.2" fill="#ffeb3b"/><ellipse cx="22" cy="34" rx="1.2" ry="2.2" fill="#ffeb3b"/><ellipse cx="35" cy="38" rx="1.2" ry="2.2" fill="#ffeb3b"/><ellipse cx="12" cy="40" rx="1.2" ry="2.2" fill="#ffeb3b"/><ellipse cx="24" cy="48" rx="1.2" ry="2.2" fill="#ffeb3b"/></svg>
+      </div>
+    </div>
+
+    <div class="action-label" id="actionLabel">กดเลย</div>
+  </div>
+
+  <script>
+    let step = 0;
+    let isProcessing = false;
+    let timerId = null;
+
+    const msgBanner = document.getElementById('msgBanner');
+    const actionLabel = document.getElementById('actionLabel');
+    const placedCandle = document.getElementById('placedCandle');
+    const trayCandle = document.getElementById('trayCandle');
+    const flame = document.getElementById('flame');
+
+    function handleClick() {
+      if (isProcessing) return;
+      isProcessing = true;
+
+      if (step < 5) {
+        step++;
+        
+        document.getElementById(`tsb-${step}`).style.display = 'none';
+        document.getElementById(`psb-${step}`).classList.add('active');
+
+        if (step === 1) {
+          msgBanner.innerText = 'กดอีก';
+        } else if (step === 2) {
+          msgBanner.innerText = 'เย่ กดอีก';
+        } else if (step === 3) {
+          msgBanner.innerText = 'เริ่มสวยแล้ว กดอีก';
+        } else if (step === 4) {
+          msgBanner.innerText = 'อีกนิดนะเธอ';
+        } else if (step === 5) {
+          msgBanner.innerText = 'เย่ อันสุดท้ายแล้ว';
+          
+          if (timerId) clearTimeout(timerId);
+          timerId = setTimeout(() => {
+            if (step === 5) {
+              msgBanner.innerText = 'อย่าลืมเทียนนน';
+            }
+          }, 1200);
+        }
+
+        setTimeout(() => { isProcessing = false; }, 250);
+      } 
+      else if (step === 5) {
+        step++;
+        if (timerId) clearTimeout(timerId);
+
+        trayCandle.style.display = 'none';
+        actionLabel.style.display = 'none';
+        
+        placedCandle.classList.add('active');
+
+        setTimeout(() => {
+          flame.classList.add('lit');
+          msgBanner.innerText = 'สุขสันต์วันเกิดนะคั้บ ภวิกา นี้คือเค้กของเค้าเอง';
+          msgBanner.style.color = '#d91424';
+          msgBanner.style.fontWeight = '600';
+
+          confetti({
+            particleCount: 120,
+            spread: 70,
+            origin: { y: 0.6 }
+          });
+          isProcessing = false;
+        }, 600);
+      }
+    }
+  </script>
+</body>
+</html>
